@@ -45,6 +45,21 @@
       flex-wrap: wrap;
       gap: 0.5rem;
       align-items: center;
+      width: 100%;
+    }
+
+    .select-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      flex: 1;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 0.4rem;
+      white-space: nowrap;
+      margin-left: auto;
     }
 
     select, button {
@@ -57,7 +72,11 @@
       cursor: pointer;
     }
 
-    button { background: #34495e; color: #fff; border: none; font-weight: bold; padding: 0.5rem 0.8rem; }
+    select {
+      max-width: 100%;
+    }
+
+    button { background: #34495e; color: #fff; border: none; font-weight: bold; padding: 0.5rem 0.85rem; }
     button:hover { background: #1abc9c; }
 
     .calendar-container {
@@ -193,11 +212,15 @@
     <span>Calendar Overview</span>
   </div>
   <div class="controls">
-    <select id="countrySelect"></select>
-    <select id="subdivisionSelect"></select>
-    <button id="prevMonth">&lt;</button>
-    <button id="todayBtn">●</button>
-    <button id="nextMonth">&gt;</button>
+    <div class="select-group">
+      <select id="countrySelect"></select>
+      <select id="subdivisionSelect"></select>
+    </div>
+    <div class="nav-buttons">
+      <button id="prevMonth">&lt;</button>
+      <button id="todayBtn">●</button>
+      <button id="nextMonth">&gt;</button>
+    </div>
   </div>
 </header>
 
@@ -216,12 +239,33 @@
     { code: 'DE', lang: 'DE', locale: 'de-DE', name: 'Deutschland', kw: 'KW', dstSummer: 'Sommerzeit (+1h)', dstWinter: 'Winterzeit (-1h)', legSchool: 'Schulferien', legHoliday: 'Feiertag' },
     { code: 'AT', lang: 'DE', locale: 'de-AT', name: 'Österreich', kw: 'KW', dstSummer: 'Sommerzeit (+1h)', dstWinter: 'Winterzeit (-1h)', legSchool: 'Schulferien', legHoliday: 'Feiertag' },
     { code: 'CH', lang: 'DE', locale: 'de-CH', name: 'Schweiz (DE)', kw: 'KW', dstSummer: 'Sommerzeit (+1h)', dstWinter: 'Winterzeit (-1h)', legSchool: 'Schulferien', legHoliday: 'Feiertag' },
+    { code: 'BE', lang: 'NL', locale: 'nl-BE', name: 'België / Belgique', kw: 'Wk', dstSummer: 'Zomertijd (+1u)', dstWinter: 'Wintertijd (-1u)', legSchool: 'Schoolvakantie', legHoliday: 'Feestdag' },
+    { code: 'BG', lang: 'BG', locale: 'bg-BG', name: 'България (Bulgaria)', kw: 'Седм', dstSummer: 'Лятно часово време (+1ч)', dstWinter: 'Зимно часово време (-1ч)', legSchool: 'Училищна ваканция', legHoliday: 'Официален празник' },
+    { code: 'HR', lang: 'HR', locale: 'hr-HR', name: 'Hrvatska', kw: 'Tj', dstSummer: 'Ljetno računanje (+1h)', dstWinter: 'Zimsko računanje (-1h)', legSchool: 'Školski praznici', legHoliday: 'Blagdan' },
+    { code: 'CY', lang: 'EL', locale: 'el-CY', name: 'Κύπρος (Cyprus)', kw: 'Εβδ', dstSummer: 'Θερινή ώρα (+1ω)', dstWinter: 'Χειμερινή ώρα (-1ω)', legSchool: 'Σχολικές διακοπές', legHoliday: 'Αργία' },
+    { code: 'CZ', lang: 'CS', locale: 'cs-CZ', name: 'Česko', kw: 'Týd', dstSummer: 'Letní čas (+1h)', dstWinter: 'Zimní čas (-1h)', legSchool: 'Školní prázdniny', legHoliday: 'Státní svátek' },
+    { code: 'DK', lang: 'DA', locale: 'da-DK', name: 'Danmark', kw: 'Uge', dstSummer: 'Sommertid (+1t)', dstWinter: 'Vintertid (-1t)', legSchool: 'Skoleferie', legHoliday: 'Helligdag' },
+    { code: 'EE', lang: 'ET', locale: 'et-EE', name: 'Eesti', kw: 'Näd', dstSummer: 'Suveaeg (+1t)', dstWinter: 'Talveaeg (-1t)', legSchool: 'Koolivaheaeg', legHoliday: 'Riigipüha' },
+    { code: 'FI', lang: 'FI', locale: 'fi-FI', name: 'Suomi', kw: 'Vko', dstSummer: 'Kesäaika (+1t)', dstWinter: 'Talviaika (-1t)', legSchool: 'Koululoma', legHoliday: 'Pyhäpäivä' },
     { code: 'FR', lang: 'FR', locale: 'fr-FR', name: 'France', kw: 'Sem', dstSummer: 'Heure d’été (+1h)', dstWinter: 'Heure d’hiver (-1h)', legSchool: 'Vacances scolaires', legHoliday: 'Jour férié' },
-    { code: 'NL', lang: 'NL', locale: 'nl-NL', name: 'Nederland', kw: 'Wk', dstSummer: 'Zomertijd (+1u)', dstWinter: 'Wintertijd (-1u)', legSchool: 'Schoolvakantie', legHoliday: 'Feestdag' },
-    { code: 'ES', lang: 'ES', locale: 'es-ES', name: 'España', kw: 'Sem', dstSummer: 'Horario de verano (+1h)', dstWinter: 'Horario de invierno (-1h)', legSchool: 'Vacaciones escolares', legHoliday: 'Día festivo' },
+    { code: 'GR', lang: 'EL', locale: 'el-GR', name: 'Ελλάδα (Greece)', kw: 'Εβδ', dstSummer: 'Θερινή ώρα (+1ω)', dstWinter: 'Χειμερινή ώρα (-1ω)', legSchool: 'Σχολικές διακοπές', legHoliday: 'Αργία' },
+    { code: 'HU', lang: 'HU', locale: 'hu-HU', name: 'Magyarország', kw: 'Hét', dstSummer: 'Nyári időszámítás (+1ó)', dstWinter: 'Téli időszámítás (-1ó)', legSchool: 'Iskolai szünet', legHoliday: 'Ünnepnap' },
+    { code: 'IE', lang: 'EN', locale: 'en-IE', name: 'Ireland', kw: 'Wk', dstSummer: 'Summer Time (+1h)', dstWinter: 'Winter Time (-1h)', legSchool: 'School Holiday', legHoliday: 'Public Holiday' },
     { code: 'IT', lang: 'IT', locale: 'it-IT', name: 'Italia', kw: 'Sett', dstSummer: 'Ora legale (+1h)', dstWinter: 'Ora solare (-1h)', legSchool: 'Vacanze scolastiche', legHoliday: 'Giorno festivo' },
-    { code: 'PL', lang: 'PL', locale: 'pl-PL', name: 'Polska', kw: 'Tydz', dstSummer: 'Czas letni (+1h)', dstWinter: 'Czas zimowy (-1h)', legSchool: 'Ferie szkolne', legHoliday: 'Święto' }
+    { code: 'LV', lang: 'LV', locale: 'lv-LV', name: 'Latvija', kw: 'Ned', dstSummer: 'Vasaras laiks (+1st)', dstWinter: 'Ziemas laiks (-1st)', legSchool: 'Skolēnu brīvdienas', legHoliday: 'Svētku diena' },
+    { code: 'LT', lang: 'LT', locale: 'lt-LT', name: 'Lietuva', kw: 'Sav', dstSummer: 'Vasaros laikas (+1val)', dstWinter: 'Žiemos laikas (-1val)', legSchool: 'Mokinių atostogos', legHoliday: 'Šventinė diena' },
+    { code: 'LU', lang: 'DE', locale: 'de-LU', name: 'Lëtzebuerg / Luxemburg', kw: 'KW', dstSummer: 'Sommerzeit (+1h)', dstWinter: 'Winterzeit (-1h)', legSchool: 'Schulferien', legHoliday: 'Feiertag' },
+    { code: 'MT', lang: 'MT', locale: 'mt-MT', name: 'Malta', kw: 'Ġim', dstSummer: 'Ħin tas-Sajf (+1s)', dstWinter: 'Ħin tax-Xitwa (-1s)', legSchool: 'Vaganzi tal-Iskola', legHoliday: 'Festa Pubblika' },
+    { code: 'NL', lang: 'NL', locale: 'nl-NL', name: 'Nederland', kw: 'Wk', dstSummer: 'Zomertijd (+1u)', dstWinter: 'Wintertijd (-1u)', legSchool: 'Schoolvakantie', legHoliday: 'Feestdag' },
+    { code: 'PL', lang: 'PL', locale: 'pl-PL', name: 'Polska', kw: 'Tydz', dstSummer: 'Czas letni (+1h)', dstWinter: 'Czas zimowy (-1h)', legSchool: 'Ferie szkolne', legHoliday: 'Święto' },
+    { code: 'PT', lang: 'PT', locale: 'pt-PT', name: 'Portugal', kw: 'Sem', dstSummer: 'Hora de verão (+1h)', dstWinter: 'Hora de inverno (-1h)', legSchool: 'Férias escolares', legHoliday: 'Feriado' },
+    { code: 'RO', lang: 'RO', locale: 'ro-RO', name: 'România', kw: 'Săpt', dstSummer: 'Ora de vară (+1h)', dstWinter: 'Ora de iarnă (-1h)', legSchool: 'Vacanță școlară', legHoliday: 'Sărbătoare legală' },
+    { code: 'SK', lang: 'SK', locale: 'sk-SK', name: 'Slovensko', kw: 'Týž', dstSummer: 'Letný čas (+1h)', dstWinter: 'Zimný čas (-1h)', legSchool: 'Školské prázdniny', legHoliday: 'Štátny sviatok' },
+    { code: 'SI', lang: 'SL', locale: 'sl-SI', name: 'Slovenija', kw: 'Teden', dstSummer: 'Poletni čas (+1h)', dstWinter: 'Zimski čas (-1h)', legSchool: 'Šolske počitnice', legHoliday: 'Praznik' },
+    { code: 'ES', lang: 'ES', locale: 'es-ES', name: 'España', kw: 'Sem', dstSummer: 'Horario de verano (+1h)', dstWinter: 'Horario de invierno (-1h)', legSchool: 'Vacaciones escolares', legHoliday: 'Día festivo' },
+    { code: 'SE', lang: 'SV', locale: 'sv-SE', name: 'Sverige', kw: 'V', dstSummer: 'Sommartid (+1t)', dstWinter: 'Vintertid (-1t)', legSchool: 'Skollov', legHoliday: 'Helgdag' }
   ];
+
 
   const API_HOST = ['https://', 'openholidaysapi.org'].join('');
 
@@ -461,4 +505,5 @@
 </script>
 </body>
 </html>
+
 
