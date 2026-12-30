@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendar Overview</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <meta name="theme-color" content="#2c3e50">
+  <style>
+    :root {
+      --bg-color: #f4f6f9;
+      --text-color: #000000;
+      --header-bg: #2c3e50;
+      --header-text: #ffffff;
+      --border-color: #dcdde1;
+      --holiday-bg: #ffeaa7;
+      --holiday-text: #d63031;
+      --school-bg: #dff9fb;
+      --kw-bg: #f1f2f6;
+      --kw-text: #57606f;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg-color); color: var(--text-color); padding-bottom: 2rem; }
+    
+    header {
+      background-color: var(--header-bg);
+      color: var(--header-text);
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.75rem; font-size: 1.25rem; font-weight: bold; }
+    .brand img { width: 32px; height: 32px; border-radius: 6px; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    select, button {
+      padding: 0.5rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      font-size: 0.95rem;
+      background: #fff;
+      color: #000;
+      cursor: pointer;
+    }
+
+    button { background: #34495e; color: #fff; border: none; font-weight: bold; padding: 0.5rem 0.8rem; }
+    button:hover { background: #1abc9c; }
+
+    .calendar-container {
+      max-width: 1000px;
+      margin: 1.5rem auto;
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    .month-title {
+      text-align: center;
+      padding: 1rem;
+      font-size: 1.4rem;
+      font-weight: bold;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      text-transform: capitalize;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 45px repeat(7, 1fr);
+    }
+
+    .grid-header {
+      background: var(--kw-bg);
+      font-weight: bold;
+      text-align: center;
+      padding: 0.6rem 0.2rem;
+      border-bottom: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+    }
+
+    .kw-cell {
+      background: var(--kw-bg);
+      color: var(--kw-text);
+      font-weight: bold;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+    }
+
+    .day-cell {
+      background-color: #ffffff;
+      color: #000000;
+      min-height: 85px;
+      padding: 0.4rem;
+      border-bottom: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .day-cell.other-month {
+      background-color: #fafafa;
+      color: #b2bec3;
+    }
+
+    .day-cell.school-holiday {
+      background-color: var(--school-bg);
+    }
+
+    .day-number {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .today .day-number {
+      background: #2c3e50;
+      color: #fff;
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 4px;
+      border-radius: 4px;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .badge-holiday {
+      background-color: var(--holiday-bg);
+      color: var(--holiday-text);
+      font-weight: bold;
+    }
+
+    .badge-dst {
+      background-color: #e2e8f0;
+      color: #1e293b;
+      font-style: italic;
+    }
+
+    .legend {
+      max-width: 1000px;
+      margin: 0.5rem auto;
+      padding: 0 1rem;
+      display: flex;
+      gap: 1.5rem;
+      font-size: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+    .box { width: 16px; height: 16px; border: 1px solid #ccc; border-radius: 3px; }
+
+    @media (max-width: 600px) {
+      .day-cell { min-height: 65px; padding: 0.2rem; }
+      .badge { font-size: 0.62rem; }
+      .grid { grid-template-columns: 32px repeat(7, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="icon.png" alt="Icon" onerror="this.style.display='none'">
+    <span>Calendar Overview</span>
+  </div>
+  <div class="controls">
+    <select id="countrySelect"></select>
+    <select id="subdivisionSelect"></select>
+    <button id="prevMonth">&lt;</button>
+    <button id="todayBtn">●</button>
+    <button id="nextMonth">&gt;</button>
+  </div>
+</header>
+
+<div class="calendar-container">
+  <div class="month-title" id="monthTitle"></div>
+  <div class="grid" id="calendarGrid"></div>
+</div>
+
+<div class="legend" id="legend"></div>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(console.error);
+  }
+
+  const COUNTRIES = [
+    { code: 'DE', lang: 'DE', locale: 'de-DE', name: 'Deutschland', kw: 'KW', dstSummer: 'Sommerzeit (+1h)', dstWinter: 'Winterzeit (-1h)', legSchool: 'Schulferien', legHoliday: 'Feiertag' },
+    { code: 'AT', lang: 'DE', locale: 'de-AT', name: 'Österreich', kw: 'KW', dstSummer: 'Sommerzeit (+1h)', dstWinter: 'Winterzeit (-1h)', legSchool: 'Schulferien', legHoliday: 'Feiertag' },
+    { code: 'CH', lang: 'DE', locale: 'de-CH', name: 'Schweiz (DE)', kw: 'KW', dstSummer: 'Sommerzeit (+1h)', dstWinter: 'Winterzeit (-1h)', legSchool: 'Schulferien', legHoliday: 'Feiertag' },
+    { code: 'FR', lang: 'FR', locale: 'fr-FR', name: 'France', kw: 'Sem', dstSummer: 'Heure d’été (+1h)', dstWinter: 'Heure d’hiver (-1h)', legSchool: 'Vacances scolaires', legHoliday: 'Jour férié' },
+    { code: 'NL', lang: 'NL', locale: 'nl-NL', name: 'Nederland', kw: 'Wk', dstSummer: 'Zomertijd (+1u)', dstWinter: 'Wintertijd (-1u)', legSchool: 'Schoolvakantie', legHoliday: 'Feestdag' },
+    { code: 'ES', lang: 'ES', locale: 'es-ES', name: 'España', kw: 'Sem', dstSummer: 'Horario de verano (+1h)', dstWinter: 'Horario de invierno (-1h)', legSchool: 'Vacaciones escolares', legHoliday: 'Día festivo' },
+    { code: 'IT', lang: 'IT', locale: 'it-IT', name: 'Italia', kw: 'Sett', dstSummer: 'Ora legale (+1h)', dstWinter: 'Ora solare (-1h)', legSchool: 'Vacanze scolastiche', legHoliday: 'Giorno festivo' },
+    { code: 'PL', lang: 'PL', locale: 'pl-PL', name: 'Polska', kw: 'Tydz', dstSummer: 'Czas letni (+1h)', dstWinter: 'Czas zimowy (-1h)', legSchool: 'Ferie szkolne', legHoliday: 'Święto' }
+  ];
+
+  let currentDate = new Date();
+  let selectedCountry = COUNTRIES[0];
+  let selectedSubdivision = '';
+  let publicHolidays = [];
+  let schoolHolidays = [];
+
+  const countrySelect = document.getElementById('countrySelect');
+  const subdivisionSelect = document.getElementById('subdivisionSelect');
+  const monthTitle = document.getElementById('monthTitle');
+  const calendarGrid = document.getElementById('calendarGrid');
+  const legend = document.getElementById('legend');
+
+  COUNTRIES.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.code;
+    opt.textContent = c.name;
+    countrySelect.appendChild(opt);
+  });
+
+    async function loadSubdivisions() {
+    subdivisionSelect.innerHTML = '';
+    try {
+      const res = await fetch('https://openholidaysapi.org' + selectedCountry.code + '&languageIsoCode=' + selectedCountry.lang);
+      const data = await res.json();
+      
+      if (data && data.length > 0) {
+        subdivisionSelect.style.display = 'inline-block';
+        data.forEach(sub => {
+          const opt = document.createElement('option');
+          opt.value = sub.code;
+          opt.textContent = sub.name[0]?.text || sub.code;
+          subdivisionSelect.appendChild(opt);
+        });
+        if (selectedCountry.code === 'DE' && data.some(s => s.code === 'DE-HE')) {
+          subdivisionSelect.value = 'DE-HE';
+        }
+        selectedSubdivision = subdivisionSelect.value;
+      } else {
+        subdivisionSelect.style.display = 'none';
+        selectedSubdivision = '';
+      }
+    } catch (e) {
+      subdivisionSelect.style.display = 'none';
+      selectedSubdivision = '';
+    }
+    await loadHolidayData();
+  }
+
+  async function loadHolidayData() {
+    const year = currentDate.getFullYear();
+    const validFrom = year + '-01-01';
+    const validTo = year + '-12-31';
+    const subParam = selectedSubdivision ? '&subdivisionCode=' + selectedSubdivision : '';
+
+    try {
+      const [pubRes, schRes] = await Promise.all([
+        fetch('https://openholidaysapi.org' + selectedCountry.code + '&languageIsoCode=' + selectedCountry.lang + '&validFrom=' + validFrom + '&validTo=' + validTo + subParam),
+        fetch('https://openholidaysapi.org' + selectedCountry.code + '&languageIsoCode=' + selectedCountry.lang + '&validFrom=' + validFrom + '&validTo=' + validTo + subParam)
+      ]);
+      publicHolidays = await pubRes.json();
+      schoolHolidays = await schRes.json();
+    } catch (e) {
+      publicHolidays = [];
+      schoolHolidays = [];
+    }
+    renderCalendar();
+  }
+
+
+  function getISOWeek(date) {
+    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    const dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  }
+
+  function getDSTLabel(date) {
+    const month = date.getMonth();
+    const dayOfWeek = date.getDay();
+    const dayOfMonth = date.getDate();
+
+    if (dayOfWeek === 0 && dayOfMonth > 24) {
+      if (month === 2) return selectedCountry.dstSummer;
+      if (month === 9) return selectedCountry.dstWinter;
+    }
+    return null;
+  }
+
+  function renderCalendar() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+    monthTitle.textContent = new Intl.DateTimeFormat(selectedCountry.locale, { month: 'long', year: 'numeric' }).format(currentDate);
+
+    legend.innerHTML = `
+      <div class="legend-item"><div class="box" style="background:#fff;"></div> Normal</div>
+      <div class="legend-item"><div class="box" style="background:var(--school-bg);"></div> ${selectedCountry.legSchool}</div>
+      <div class="legend-item"><div class="box" style="background:var(--holiday-bg);"></div> ${selectedCountry.legHoliday}</div>
+    `;
+
+    calendarGrid.innerHTML = '';
+
+    const kwHeader = document.createElement('div');
+    kwHeader.className = 'grid-header';
+    kwHeader.textContent = selectedCountry.kw;
+    calendarGrid.appendChild(kwHeader);
+
+    for (let i = 0; i < 7; i++) {
+      const refDate = new Date(2024, 0, 1 + i);
+      const dayName = new Intl.DateTimeFormat(selectedCountry.locale, { weekday: 'short' }).format(refDate);
+      const headerCell = document.createElement('div');
+      headerCell.className = 'grid-header';
+      headerCell.textContent = dayName;
+      calendarGrid.appendChild(headerCell);
+    }
+
+    const firstDayOfMonth = new Date(year, month, 1);
+    let startOffset = firstDayOfMonth.getDay() - 1;
+    if (startOffset === -1) startOffset = 6;
+
+    const startDate = new Date(year, month, 1 - startOffset);
+
+    for (let week = 0; week < 6; week++) {
+      const weekDate = new Date(startDate);
+      weekDate.setDate(startDate.getDate() + (week * 7));
+
+      if (week > 0 && weekDate.getMonth() !== month && weekDate > firstDayOfMonth) break;
+
+      const kwCell = document.createElement('div');
+      kwCell.className = 'kw-cell';
+      kwCell.textContent = getISOWeek(weekDate);
+      calendarGrid.appendChild(kwCell);
+
+      for (let d = 0; d < 7; d++) {
+        const cellDate = new Date(weekDate);
+        cellDate.setDate(weekDate.getDate() + d);
+
+        const yyyy = cellDate.getFullYear();
+        const mm = String(cellDate.getMonth() + 1).padStart(2, '0');
+        const dd = String(cellDate.getDate()).padStart(2, '0');
+        const dateStr = `${yyyy}-${mm}-${dd}`;
+
+        const cell = document.createElement('div');
+        cell.className = 'day-cell';
+        if (cellDate.getMonth() !== month) cell.classList.add('other-month');
+        if (dateStr === todayStr) cell.classList.add('today');
+
+        const isSchoolHoliday = schoolHolidays.some(sh => dateStr >= sh.startDate && dateStr <= sh.endDate);
+        if (isSchoolHoliday) cell.classList.add('school-holiday');
+
+        const numSpan = document.createElement('div');
+        numSpan.className = 'day-number';
+        numSpan.textContent = cellDate.getDate();
+        cell.appendChild(numSpan);
+
+        const dayHolidays = publicHolidays.filter(ph => dateStr >= ph.startDate && dateStr <= ph.endDate);
+        dayHolidays.forEach(h => {
+          const badge = document.createElement('div');
+          badge.className = 'badge badge-holiday';
+          badge.textContent = h.name[0]?.text || '';
+          cell.appendChild(badge);
+        });
+
+        const dstText = getDSTLabel(cellDate);
+        if (dstText) {
+          const dstBadge = document.createElement('div');
+          dstBadge.className = 'badge badge-dst';
+          dstBadge.textContent = dstText;
+          cell.appendChild(dstBadge);
+        }
+
+        calendarGrid.appendChild(cell);
+      }
+    }
+  }
+
+  countrySelect.addEventListener('change', (e) => {
+    selectedCountry = COUNTRIES.find(c => c.code === e.target.value);
+    loadSubdivisions();
+  });
+
+  subdivisionSelect.addEventListener('change', (e) => {
+    selectedSubdivision = e.target.value;
+    loadHolidayData();
+  });
+
+  document.getElementById('prevMonth').addEventListener('click', () => {
+    const oldYear = currentDate.getFullYear();
+    currentDate.setMonth(currentDate.getMonth() - 1);
+    if (currentDate.getFullYear() !== oldYear) loadHolidayData();
+    else renderCalendar();
+  });
+
+  document.getElementById('nextMonth').addEventListener('click', () => {
+    const oldYear = currentDate.getFullYear();
+    currentDate.setMonth(currentDate.getMonth() + 1);
+    if (currentDate.getFullYear() !== oldYear) loadHolidayData();
+    else renderCalendar();
+  });
+
+  document.getElementById('todayBtn').addEventListener('click', () => {
+    const oldYear = currentDate.getFullYear();
+    currentDate = new Date();
+    if (currentDate.getFullYear() !== oldYear) loadHolidayData();
+    else renderCalendar();
+  });
+
+  loadSubdivisions();
+</script>
+</body>
+</html>
+
