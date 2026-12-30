@@ -223,6 +223,8 @@
     { code: 'PL', lang: 'PL', locale: 'pl-PL', name: 'Polska', kw: 'Tydz', dstSummer: 'Czas letni (+1h)', dstWinter: 'Czas zimowy (-1h)', legSchool: 'Ferie szkolne', legHoliday: 'Święto' }
   ];
 
+  const API_HOST = ['https://', 'openholidaysapi.org'].join('');
+
   let currentDate = new Date();
   let selectedCountry = COUNTRIES[0];
   let selectedSubdivision = '';
@@ -242,20 +244,27 @@
     countrySelect.appendChild(opt);
   });
 
-    async function loadSubdivisions() {
+  function getLocalizedName(nameArray, preferredLang) {
+    if (!Array.isArray(nameArray) || nameArray.length === 0) return '';
+    const exact = nameArray.find(n => n.language === preferredLang);
+    if (exact && exact.text) return exact.text;
+    return nameArray[0].text || '';
+  }
+
+  async function loadSubdivisions() {
     subdivisionSelect.innerHTML = '';
-    const apiBase = 'https://openholidaysapi.org';
     try {
-      const url = apiBase + '/Subdivisions?countryIsoCode=' + selectedCountry.code + '&languageIsoCode=' + selectedCountry.lang;
+      const url = API_HOST + '/Subdivisions?countryIsoCode=' + selectedCountry.code + '&languageIsoCode=' + selectedCountry.lang;
       const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       
-      if (data && data.length > 0) {
+      if (Array.isArray(data) && data.length > 0) {
         subdivisionSelect.style.display = 'inline-block';
         data.forEach(sub => {
           const opt = document.createElement('option');
           opt.value = sub.code;
-          opt.textContent = sub.name[0]?.text || sub.code;
+          opt.textContent = getLocalizedName(sub.name, selectedCountry.lang) || sub.code;
           subdivisionSelect.appendChild(opt);
         });
         if (selectedCountry.code === 'DE' && data.some(s => s.code === 'DE-HE')) {
@@ -267,6 +276,7 @@
         selectedSubdivision = '';
       }
     } catch (e) {
+      console.error('Fehler beim Laden der Bundesländer:', e);
       subdivisionSelect.style.display = 'none';
       selectedSubdivision = '';
     }
@@ -278,26 +288,25 @@
     const validFrom = year + '-01-01';
     const validTo = year + '-12-31';
     const subParam = selectedSubdivision ? '&subdivisionCode=' + selectedSubdivision : '';
-    const apiBase = 'https://openholidaysapi' + '.org';
 
     try {
-      const pubUrl = apiBase + '/PublicHolidays?countryIsoCode=' + selectedCountry.code + '&languageIsoCode=' + selectedCountry.lang + '&validFrom=' + validFrom + '&validTo=' + validTo + subParam;
-      const schUrl = apiBase + '/SchoolHolidays?countryIsoCode=' + selectedCountry.code + '&languageIsoCode=' + selectedCountry.lang + '&validFrom=' + validFrom + '&validTo=' + validTo + subParam;
+      const pubUrl = API_HOST + '/PublicHolidays?countryIsoCode=' + selectedCountry.code + '&languageIsoCode=' + selectedCountry.lang + '&validFrom=' + validFrom + '&validTo=' + validTo + subParam;
+      const schUrl = API_HOST + '/SchoolHolidays?countryIsoCode=' + selectedCountry.code + '&languageIsoCode=' + selectedCountry.lang + '&validFrom=' + validFrom + '&validTo=' + validTo + subParam;
 
       const [pubRes, schRes] = await Promise.all([
         fetch(pubUrl),
         fetch(schUrl)
       ]);
-      publicHolidays = await pubRes.json();
-      schoolHolidays = await schRes.json();
+      
+      publicHolidays = pubRes.ok ? await pubRes.json() : [];
+      schoolHolidays = schRes.ok ? await schRes.json() : [];
     } catch (e) {
+      console.error('Fehler beim Laden der Feiertage/Ferien:', e);
       publicHolidays = [];
       schoolHolidays = [];
     }
     renderCalendar();
   }
-
-
   function getISOWeek(date) {
     const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
     const dayNum = d.getUTCDay() || 7;
@@ -379,7 +388,7 @@
         if (cellDate.getMonth() !== month) cell.classList.add('other-month');
         if (dateStr === todayStr) cell.classList.add('today');
 
-        const isSchoolHoliday = schoolHolidays.some(sh => {
+        const isSchoolHoliday = Array.isArray(schoolHolidays) && schoolHolidays.some(sh => {
           const start = sh.startDate.substring(0, 10);
           const end = sh.endDate.substring(0, 10);
           return dateStr >= start && dateStr <= end;
@@ -391,15 +400,16 @@
         numSpan.textContent = cellDate.getDate();
         cell.appendChild(numSpan);
 
-        const dayHolidays = publicHolidays.filter(ph => {
+        const dayHolidays = Array.isArray(publicHolidays) ? publicHolidays.filter(ph => {
           const start = ph.startDate.substring(0, 10);
           const end = ph.endDate.substring(0, 10);
           return dateStr >= start && dateStr <= end;
-        });
+        }) : [];
+        
         dayHolidays.forEach(h => {
           const badge = document.createElement('div');
           badge.className = 'badge badge-holiday';
-          badge.textContent = h.name[0]?.text || '';
+          badge.textContent = getLocalizedName(h.name, selectedCountry.lang);
           cell.appendChild(badge);
         });
 
