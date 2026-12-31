@@ -1,4 +1,14 @@
 # calendaroverview
+## Datenschutz & Drittanbieter
+
+Diese Anwendung speichert selbst keine personenbezogenen Nutzerdaten. 
+
+Um aktuelle Feiertage anzuzeigen, stellt die App beim Aufruf eine Verbindung zur öffentlichen Schnittstelle der **OpenHolidays API** her. Durch diesen technischen Abruf wird deine IP-Adresse an die Server des Anbieters übermittelt. 
+
+Weitere Informationen zur Datenverarbeitung durch den Anbieter findest du direkt auf der offiziellen Website unter [openholidaysapi.org](https://openholidaysapi.org).
+
+- - - 
+
 Haftungsausschluss (Disclaimer)
 
 Diese Software wird ohne Mängelgewähr („as is“) und ohne jegliche ausdrückliche oder stillschweigende Garantie bereitgestellt.
